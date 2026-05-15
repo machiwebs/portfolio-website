@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Midnight Fade — Premium Barbershop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Josefin+Sans:wght@200;300;400&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    :root {
+      --ink:       #080808;
+      --surface-1: #0f0f0f;
+      --surface-2: #161616;
+      --surface-3: #1e1e1e;
+      --border:    rgba(255,255,255,.07);
+      --gold:      #c8a96e;
+      --gold-lt:   #e2c990;
+      --gold-dk:   #8a6e3a;
+      --cream:     #f0e8d8;
+      --fog:       rgba(240,232,216,.55);
+      --muted:     #5c5c5c;
+      --muted-2:   #3a3a3a;
+      --text:      #ccc6ba;
+
+      --ff-display: 'Playfair Display', Georgia, serif;
+      --ff-label:   'Josefin Sans', sans-serif;
+      --ff-body:    'Lora', Georgia, serif;
+
+      --ease-out-expo: cubic-bezier(.19,1,.22,1);
+      --ease-in-out:   cubic-bezier(.76,0,.24,1);
+    }
+
+    body {
+      background: var(--ink);
+      color: var(--text);
+      font-family: var(--ff-body);
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: var(--gold-dk); color: var(--cream); }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--ink); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dk); }
+
+    /* ─── UTILITIES ─── */
+    .label {
+      font-family: var(--ff-label);
+      font-size: .68rem;
+      font-weight: 300;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .section-title {
+      font-family: var(--ff-display);
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--cream);
+    }
+
+    .gold-line {
+      display: block;
+      width: 38px;
+      height: 1px;
+      background: var(--gold);
+      margin: 1.2rem 0;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: .75rem;
+      font-family: var(--ff-label);
+      font-size: .72rem;
+      font-weight: 400;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--gold);
+      border: none;
+      padding: 1rem 2.4rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .3s, color .3s, transform .3s var(--ease-out-expo);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--cream);
+      transform: translateX(-101%);
+      transition: transform .4s var(--ease-out-expo);
+    }
+    .btn-primary:hover::after { transform: translateX(0); }
+    .btn-primary span { position: relative; z-index: 1; }
+    .btn-primary:hover { transform: translateY(-2px); }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: .75rem;
+      font-family: var(--ff-label);
+      font-size: .72rem;
+      font-weight: 400;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: transparent;
+      border: 1px solid var(--gold-dk);
+      padding: .95rem 2.2rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color .3s, color .3s, background .3s, transform .3s;
+    }
+    .btn-outline:hover {
+      border-color: var(--gold);
+      background: rgba(200,169,110,.07);
+      color: var(--gold-lt);
+      transform: translateY(-2px);
+    }
+
+    /* ─── GRAIN OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: .032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.6rem 5%;
+      transition: background .4s, padding .4s;
+    }
+    nav.scrolled {
+      background: rgba(8,8,8,.96);
+      backdrop-filter: blur(12px);
+      padding: 1.1rem 5%;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-brand {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+      text-decoration: none;
+    }
+    .nav-brand-name {
+      font-family: var(--ff-display);
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--cream);
+      letter-spacing: .04em;
+    }
+    .nav-brand-tag {
+      font-family: var(--ff-label);
+      font-size: .52rem;
+      letter-spacing: .38em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.6rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--ff-label);
+      font-size: .7rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width .3s var(--ease-out-expo);
+    }
+    .nav-links a:hover { color: var(--cream); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-book {
+      font-family: var(--ff-label);
+      font-size: .66rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--gold);
+      border: none;
+      padding: .7rem 1.6rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .3s, transform .2s;
+    }
+    .nav-book:hover { background: var(--gold-lt); transform: translateY(-1px); }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+      background: none;
+      border: none;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--cream);
+      transition: .35s var(--ease-out-expo);
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8,8,8,.98);
+      z-index: 490;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.4rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: var(--ff-display);
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--cream);
+      text-decoration: none;
+      transition: color .25s;
+    }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    /* ─── HERO ─── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 55% 70% at 80% 50%, rgba(200,169,110,.055) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 50% at 15% 80%, rgba(200,169,110,.03) 0%, transparent 55%),
+        linear-gradient(160deg, #0b0b0b 0%, #0f0f0f 100%);
+    }
+
+    /* Diagonal accent lines */
+    .hero-lines {
+      position: absolute;
+      right: 0; top: 0;
+      width: 42%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .hero-lines::before,
+    .hero-lines::after {
+      content: '';
+      position: absolute;
+      top: -20%;
+      width: 1px;
+      height: 140%;
+      background: linear-gradient(to bottom, transparent 0%, var(--gold-dk) 40%, var(--gold) 60%, transparent 100%);
+      opacity: .2;
+    }
+    .hero-lines::before { right: 30%; }
+    .hero-lines::after  { right: calc(30% + 18px); opacity: .08; }
+
+    /* Large decorative number */
+    .hero-deco-num {
+      position: absolute;
+      right: 5%;
+      bottom: 5%;
+      font-family: var(--ff-display);
+      font-size: clamp(8rem, 18vw, 20rem);
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(200,169,110,.07);
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      padding: 0 5%;
+      padding-top: 7rem;
+      max-width: 820px;
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      animation: fadeUp .8s .1s var(--ease-out-expo) both;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .hero-title {
+      font-family: var(--ff-display);
+      font-size: clamp(3.2rem, 8.5vw, 7.5rem);
+      font-weight: 900;
+      line-height: .95;
+      color: var(--cream);
+      margin-bottom: .5rem;
+      animation: fadeUp .8s .2s var(--ease-out-expo) both;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold);
+      display: block;
+    }
+
+    .hero-sub {
+      font-family: var(--ff-label);
+      font-size: .78rem;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 1.2rem;
+      margin-bottom: 2.8rem;
+      animation: fadeUp .8s .3s var(--ease-out-expo) both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      animation: fadeUp .8s .42s var(--ease-out-expo) both;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.6rem;
+      left: 5%;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      animation: fadeIn 1s 1s both;
+    }
+    .hero-scroll-line {
+      width: 40px;
+      height: 1px;
+      background: var(--muted-2);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-scroll-line::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold);
+      transform: translateX(-100%);
+      animation: slideRight 1.8s 1.5s var(--ease-out-expo) infinite;
+    }
+    .hero-scroll span {
+      font-family: var(--ff-label);
+      font-size: .6rem;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Stats bar */
+    .hero-stats {
+      position: absolute;
+      bottom: 0; right: 0;
+      z-index: 2;
+      display: flex;
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      animation: fadeIn 1s .9s both;
+    }
+    .hero-stat {
+      padding: 1.4rem 2.2rem;
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+    .hero-stat-num {
+      font-family: var(--ff-display);
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--cream);
+      display: block;
+    }
+    .hero-stat-lbl {
+      font-family: var(--ff-label);
+      font-size: .58rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ─── ABOUT ─── */
+    #about {
+      position: relative;
+      padding: 9rem 5%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      overflow: hidden;
+    }
+    #about::before {
+      content: 'SINCE\A2009';
+      white-space: pre;
+      position: absolute;
+      left: -1%;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--ff-display);
+      font-size: 11rem;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,.025);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .about-visual {
+      position: relative;
+    }
+    .about-img-wrap {
+      position: relative;
+      aspect-ratio: 3/4;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    /* Simulated photograph using CSS art */
+    .about-img-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, #1a1510 0%, #0f0d0a 40%, #141210 100%);
+    }
+    .about-img-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Scissors / comb SVG icon as photo stand-in */
+    .about-icon-scene {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      opacity: .18;
+    }
+    .about-icon-scene svg { fill: var(--gold); }
+
+    .about-img-badge {
+      position: absolute;
+      bottom: -1.5rem;
+      right: -1.5rem;
+      width: 120px;
+      height: 120px;
+      background: var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .about-img-badge strong {
+      font-family: var(--ff-display);
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .about-img-badge span {
+      font-family: var(--ff-label);
+      font-size: .52rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .about-content { position: relative; z-index: 2; }
+    .about-content .section-title { margin: .6rem 0 1.4rem; }
+    .about-content p {
+      color: #888;
+      font-size: .97rem;
+      margin-bottom: 1.2rem;
+    }
+    .about-content p:last-of-type { margin-bottom: 2rem; }
+
+    .about-pillars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .8rem;
+      margin-top: 2rem;
+    }
+    .about-pillar {
+      padding: 1.2rem;
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      transition: border-color .3s, background .3s;
+    }
+    .about-pillar:hover {
+      border-color: var(--gold-dk);
+      background: var(--surface-2);
+    }
+    .about-pillar-icon {
+      font-size: 1.3rem;
+      margin-bottom: .5rem;
+    }
+    .about-pillar h4 {
+      font-family: var(--ff-label);
+      font-size: .68rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: .25rem;
+    }
+    .about-pillar p {
+      font-size: .8rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* ─── SERVICES ─── */
+    #services {
+      padding: 8rem 5%;
+      background: var(--surface-1);
+      position: relative;
+      overflow: hidden;
+    }
+    #services::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold-dk), transparent);
+    }
+
+    .services-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 4.5rem;
+      gap: 2rem;
+    }
+    .services-header-left .section-title { margin-top: .6rem; }
+    .services-header p {
+      max-width: 340px;
+      color: var(--muted);
+      font-size: .9rem;
+      text-align: right;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .service-card {
+      background: var(--surface-1);
+      padding: 2.8rem 2.2rem;
+      position: relative;
+      overflow: hidden;
+      transition: background .35s;
+      cursor: default;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--gold-dk), var(--gold));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .4s var(--ease-out-expo);
+    }
+    .service-card:hover { background: var(--surface-2); }
+    .service-card:hover::before { transform: scaleX(1); }
+
+    .service-num {
+      font-family: var(--ff-display);
+      font-size: 4.5rem;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(200,169,110,.12);
+      line-height: 1;
+      margin-bottom: .8rem;
+      transition: -webkit-text-stroke-color .3s;
+    }
+    .service-card:hover .service-num {
+      -webkit-text-stroke-color: rgba(200,169,110,.25);
+    }
+
+    .service-name {
+      font-family: var(--ff-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: .5rem;
+    }
+    .service-desc {
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 1.8rem;
+    }
+    .service-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .service-price {
+      font-family: var(--ff-display);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .service-duration {
+      font-family: var(--ff-label);
+      font-size: .62rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+    }
+
+    /* ─── TESTIMONIALS ─── */
+    #testimonials {
+      padding: 8rem 5%;
+      position: relative;
+      overflow: hidden;
+    }
+    .testimonials-bg-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--ff-display);
+      font-size: clamp(6rem, 16vw, 18rem);
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,.02);
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .testimonials-header { text-align: center; margin-bottom: 4.5rem; }
+    .testimonials-header .label { margin-bottom: .8rem; }
+    .testimonials-header .section-title { margin: 0 auto; }
+    .testimonials-header .gold-line { margin: 1rem auto; }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .testimonial-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2.4rem 2rem;
+      position: relative;
+      transition: border-color .3s, transform .3s var(--ease-out-expo);
+    }
+    .testimonial-card:hover {
+      border-color: var(--gold-dk);
+      transform: translateY(-4px);
+    }
+    .testimonial-card.featured {
+      background: linear-gradient(135deg, #1a1710, #141210);
+      border-color: var(--gold-dk);
+    }
+
+    .testimonial-quote-mark {
+      font-family: var(--ff-display);
+      font-size: 5rem;
+      color: var(--gold);
+      opacity: .2;
+      line-height: .7;
+      margin-bottom: .6rem;
+      display: block;
+    }
+    .testimonial-text {
+      font-family: var(--ff-body);
+      font-style: italic;
+      font-size: .95rem;
+      color: #999;
+      line-height: 1.8;
+      margin-bottom: 1.8rem;
+    }
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .testimonial-avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 1px solid var(--gold-dk);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--ff-display);
+      font-weight: 700;
+      color: var(--gold);
+      font-size: .95rem;
+      flex-shrink: 0;
+    }
+    .testimonial-author-info strong {
+      display: block;
+      font-family: var(--ff-label);
+      font-size: .72rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--cream);
+      font-weight: 400;
+    }
+    .testimonial-author-info span {
+      font-size: .78rem;
+      color: var(--muted);
+    }
+    .stars {
+      display: flex;
+      gap: 2px;
+      margin-bottom: .8rem;
+    }
+    .stars span { color: var(--gold); font-size: .85rem; }
+
+    /* ─── CONTACT ─── */
+    #contact {
+      padding: 8rem 5%;
+      background: var(--surface-1);
+      position: relative;
+      overflow: hidden;
+    }
+    #contact::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold-dk), transparent);
+    }
+
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7rem;
+      align-items: start;
+    }
+    .contact-left .section-title { margin: .6rem 0 1rem; }
+    .contact-left p {
+      color: #777;
+      font-size: .95rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .contact-info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+      margin-bottom: 2.5rem;
+    }
+    .contact-info-item {
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+    }
+    .contact-info-icon {
+      width: 38px; height: 38px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1rem;
+      color: var(--gold);
+    }
+    .contact-info-text strong {
+      display: block;
+      font-family: var(--ff-label);
+      font-size: .65rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .2rem;
+      font-weight: 400;
+    }
+    .contact-info-text span {
+      font-size: .93rem;
+      color: var(--cream);
+    }
+
+    .contact-hours {
+      padding: 1.6rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .contact-hours-title {
+      font-family: var(--ff-label);
+      font-size: .65rem;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      padding: .5rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: .88rem;
+    }
+    .hours-row:last-child { border-bottom: none; }
+    .hours-row span:first-child { color: #777; }
+    .hours-row span:last-child { color: var(--cream); }
+
+    /* Form */
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+    }
+    .form-group label {
+      font-family: var(--ff-label);
+      font-size: .62rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--cream);
+      font-family: var(--ff-body);
+      font-size: .92rem;
+      padding: .85rem 1rem;
+      outline: none;
+      transition: border-color .25s;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold-dk);
+      background: var(--surface-3);
+    }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+    .form-group select option { background: var(--surface-2); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .form-submit {
+      margin-top: .6rem;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--ink);
+      border-top: 1px solid var(--border);
+      padding: 4rem 5% 2.5rem;
+    }
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .footer-brand-name {
+      font-family: var(--ff-display);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--cream);
+      margin-bottom: .3rem;
+    }
+    .footer-brand-tagline {
+      font-family: var(--ff-label);
+      font-size: .58rem;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
+    }
+    .footer-brand p {
+      font-size: .87rem;
+      color: #555;
+      line-height: 1.8;
+      margin-bottom: 1.6rem;
+    }
+    .social-links {
+      display: flex;
+      gap: .8rem;
+    }
+    .social-link {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: .85rem;
+      text-decoration: none;
+      transition: border-color .25s, color .25s, background .25s;
+      font-weight: 700;
+      font-family: var(--ff-label);
+    }
+    .social-link:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(200,169,110,.06);
+    }
+
+    .footer-col-title {
+      font-family: var(--ff-label);
+      font-size: .64rem;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 1.5rem;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+    .footer-links a {
+      font-size: .87rem;
+      color: #555;
+      text-decoration: none;
+      transition: color .25s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer-bottom p {
+      font-family: var(--ff-label);
+      font-size: .62rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: #3a3a3a;
+    }
+    .footer-bottom-links {
+      display: flex;
+      gap: 1.8rem;
+      list-style: none;
+    }
+    .footer-bottom-links a {
+      font-family: var(--ff-label);
+      font-size: .62rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: #3a3a3a;
+      text-decoration: none;
+      transition: color .25s;
+    }
+    .footer-bottom-links a:hover { color: var(--gold); }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes slideRight {
+      0%   { transform: translateX(-100%); }
+      50%  { transform: translateX(100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1100px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 900px) {
+      #about { grid-template-columns: 1fr; gap: 3.5rem; }
+      #about::before { display: none; }
+      .about-visual { max-width: 400px; }
+      .contact-inner { grid-template-columns: 1fr; gap: 4rem; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+      .services-header { flex-direction: column; align-items: flex-start; }
+      .services-header p { text-align: left; max-width: 100%; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .nav-book { display: none; }
+      .hamburger { display: flex; }
+
+      .hero-stats { display: none; }
+      .hero-title { font-size: clamp(2.8rem, 11vw, 5rem); }
+
+      .services-grid { grid-template-columns: 1fr; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .testimonial-card:nth-child(3) { display: none; }
+
+      .form-row { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+
+      #about, #services, #testimonials, #contact { padding: 5.5rem 5%; }
+    }
+
+    @media (max-width: 480px) {
+      nav { padding: 1.2rem 5%; }
+      .hero-inner { padding-top: 5rem; }
+      .about-pillars { grid-template-columns: 1fr; }
+      .about-img-badge { width: 90px; height: 90px; right: -1rem; }
+      .hero-actions { flex-direction: column; align-items: flex-start; }
+      .hero-actions .btn-primary,
+      .hero-actions .btn-outline { width: 100%; justify-content: center; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; gap: .8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── MOBILE MENU ─── -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#hero"         onclick="closeMenu()">Home</a>
+    <a href="#about"        onclick="closeMenu()">About</a>
+    <a href="#services"     onclick="closeMenu()">Services</a>
+    <a href="#testimonials" onclick="closeMenu()">Reviews</a>
+    <a href="#contact"      onclick="closeMenu()">Book Now</a>
+  </div>
+
+  <!-- ─── NAV ─── -->
+  <nav id="navbar">
+    <a class="nav-brand" href="#hero">
+      <span class="nav-brand-name">Midnight Fade</span>
+      <span class="nav-brand-tag">Premium Barbershop</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-book">Book Appointment</a>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-lines"></div>
+    <div class="hero-deco-num">F</div>
+
+    <div class="hero-inner">
+      <div class="hero-eyebrow">
+        <span class="label">Est. 2009 &nbsp;·&nbsp; New York City</span>
+      </div>
+      <h1 class="hero-title">
+        Where Sharp<br/>
+        Meets <em>Refined.</em>
+      </h1>
+      <p class="hero-sub">Precision cuts &nbsp;·&nbsp; Classic shaves &nbsp;·&nbsp; Modern style</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary"><span>Book Your Session</span></a>
+        <a href="#services" class="btn-outline"><span>View Services</span></a>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <div class="hero-scroll-line"></div>
+      <span>Scroll to explore</span>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-num">15+</span>
+        <span class="hero-stat-lbl">Years of Craft</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">8K+</span>
+        <span class="hero-stat-lbl">Clients Served</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">4.9</span>
+        <span class="hero-stat-lbl">Star Rating</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── ABOUT ─── -->
+  <section id="about">
+    <div class="about-visual">
+      <div class="about-img-wrap">
+        <div class="about-img-inner">
+          <div class="about-icon-scene">
+            <!-- Scissors SVG -->
+            <svg width="100" height="100" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 2a1 1 0 1 1 0 2A1 1 0 0 1 6 5zm12 0l-7 7-2-2 7-7 2 2zm-7 7l-2 2-5 5a3 3 0 0 0 4.243 4.243L12 19l3.757 3.757A3 3 0 0 0 20 18a3 3 0 0 0-.88-2.12L14 11zm-2 4l-3.879 3.879a1 1 0 1 1-1.414-1.415L7.586 15 8 14.586 10 16.586zm2 0l2 2-3.879 3.879a1 1 0 1 1-1.414-1.415L11 18.586l1-1z"/>
+            </svg>
+            <svg width="80" height="24" viewBox="0 0 80 8" xmlns="http://www.w3.org/2000/svg">
+              <rect width="80" height="2" y="3" rx="1"/>
+              <rect width="80" height="1" y="7" rx=".5" opacity=".4"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="about-img-badge">
+        <strong>15</strong>
+        <span>Years<br/>of Mastery</span>
+      </div>
+    </div>
+
+    <div class="about-content">
+      <span class="label">Our Story</span>
+      <span class="gold-line"></span>
+      <h2 class="section-title">The Art of the<br/>Perfect Cut</h2>
+      <p>Midnight Fade was born from a simple belief: every man deserves a barbershop that treats its craft like a fine art. Founded in 2009 in the heart of New York City, we've spent over fifteen years refining our techniques and elevating the grooming experience.</p>
+      <p>Our master barbers bring decades of combined expertise, blending old-world barbering traditions with contemporary style. From your first visit, you'll understand why our chairs are never empty.</p>
+      <a href="#services" class="btn-outline"><span>Explore Our Services</span></a>
+
+      <div class="about-pillars">
+        <div class="about-pillar">
+          <div class="about-pillar-icon">✦</div>
+          <h4>Precision First</h4>
+          <p>Every line placed with intention and care.</p>
+        </div>
+        <div class="about-pillar">
+          <div class="about-pillar-icon">◈</div>
+          <h4>Premium Products</h4>
+          <p>Only the finest grooming brands in our shop.</p>
+        </div>
+        <div class="about-pillar">
+          <div class="about-pillar-icon">⊕</div>
+          <h4>The Experience</h4>
+          <p>Warm towels, hot lather, the works.</p>
+        </div>
+        <div class="about-pillar">
+          <div class="about-pillar-icon">◇</div>
+          <h4>Master Barbers</h4>
+          <p>A team trained at the highest level.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SERVICES ─── -->
+  <section id="services">
+    <div class="services-header">
+      <div class="services-header-left">
+        <span class="label">What We Offer</span>
+        <h2 class="section-title">Our Services</h2>
+      </div>
+      <p>Every service is a ritual. We take our time — because true craftsmanship cannot be rushed.</p>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-num">01</div>
+        <div class="service-name">Signature Cut</div>
+        <p class="service-desc">A full consultation followed by a precision haircut tailored to your face shape, lifestyle, and personal style. Includes a hot towel finish.</p>
+        <div class="service-footer">
+          <span class="service-price">$55</span>
+          <span class="service-duration">45 min</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">02</div>
+        <div class="service-name">Classic Shave</div>
+        <p class="service-desc">The full straight-razor experience. Pre-shave oil, hot lather, warm towel wrap, and a finish with premium aftershave balm.</p>
+        <div class="service-footer">
+          <span class="service-price">$45</span>
+          <span class="service-duration">40 min</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">03</div>
+        <div class="service-name">The Full Service</div>
+        <p class="service-desc">Our flagship offering: signature cut, classic shave, and a deep conditioning scalp treatment. The complete Midnight Fade experience.</p>
+        <div class="service-footer">
+          <span class="service-price">$95</span>
+          <span class="service-duration">90 min</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">04</div>
+        <div class="service-name">Beard Sculpt</div>
+        <p class="service-desc">Precision beard trimming, shaping, and detailing. We define your neckline, cheeklines, and style your beard to frame your face perfectly.</p>
+        <div class="service-footer">
+          <span class="service-price">$35</span>
+          <span class="service-duration">30 min</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">05</div>
+        <div class="service-name">Kid's Cut</div>
+        <p class="service-desc">A gentle, patient, and skilled cut for your young one. We make sure every child leaves looking sharp and feeling great.</p>
+        <div class="service-footer">
+          <span class="service-price">$30</span>
+          <span class="service-duration">30 min</span>
+        </div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">06</div>
+        <div class="service-name">Scalp Treatment</div>
+        <p class="service-desc">A therapeutic deep-cleanse scalp massage and treatment using premium oils. Promotes growth, relieves tension, and restores scalp health.</p>
+        <div class="service-footer">
+          <span class="service-price">$40</span>
+          <span class="service-duration">35 min</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── TESTIMONIALS ─── -->
+  <section id="testimonials">
+    <div class="testimonials-bg-text">REVIEWS</div>
+
+    <div class="testimonials-header">
+      <span class="label">Client Testimonials</span>
+      <h2 class="section-title">What Our Clients Say</h2>
+      <span class="gold-line"></span>
+    </div>
+
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <span class="testimonial-quote-mark">"</span>
+        <div class="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">I've been going to Midnight Fade for three years and I genuinely couldn't imagine trusting anyone else with my hair. Marcus knows exactly what I want before I even sit down.</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">JR</div>
+          <div class="testimonial-author-info">
+            <strong>James Rodriguez</strong>
+            <span>Loyal Client since 2021</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card featured">
+        <span class="testimonial-quote-mark">"</span>
+        <div class="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">The classic shave alone is worth the trip. Hot towel, straight razor, the whole ritual — I leave feeling like a completely different person. It's the best grooming experience in the city, full stop.</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">DT</div>
+          <div class="testimonial-author-info">
+            <strong>Daniel Thompson</strong>
+            <span>Monthly Regular</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <span class="testimonial-quote-mark">"</span>
+        <div class="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="testimonial-text">Walked in off the street before a big presentation and walked out looking completely polished. The team here are true professionals — efficient, skilled, and genuinely warm.</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">AK</div>
+          <div class="testimonial-author-info">
+            <strong>Alex Kim</strong>
+            <span>First-time visitor</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CONTACT ─── -->
+  <section id="contact">
+    <div class="contact-inner">
+      <div class="contact-left">
+        <span class="label">Get In Touch</span>
+        <h2 class="section-title">Book Your<br/>Appointment</h2>
+        <p>Reserve your chair online or call us directly. Walk-ins are welcome, though we recommend booking ahead to secure your preferred barber and time.</p>
+
+        <ul class="contact-info-list">
+          <li class="contact-info-item">
+            <div class="contact-info-icon">📍</div>
+            <div class="contact-info-text">
+              <strong>Address</strong>
+              <span>214 West 45th Street, New York, NY 10036</span>
+            </div>
+          </li>
+          <li class="contact-info-item">
+            <div class="contact-info-icon">📞</div>
+            <div class="contact-info-text">
+              <strong>Phone</strong>
+              <span>+1 (212) 555-0194</span>
+            </div>
+          </li>
+          <li class="contact-info-item">
+            <div class="contact-info-icon">✉</div>
+            <div class="contact-info-text">
+              <strong>Email</strong>
+              <span>hello@midnightfade.com</span>
+            </div>
+          </li>
+        </ul>
+
+        <div class="contact-hours">
+          <div class="contact-hours-title">Opening Hours</div>
+          <div class="hours-row"><span>Monday – Friday</span><span>9:00 AM – 8:00 PM</span></div>
+          <div class="hours-row"><span>Saturday</span><span>8:00 AM – 7:00 PM</span></div>
+          <div class="hours-row"><span>Sunday</span><span>10:00 AM – 5:00 PM</span></div>
+        </div>
+      </div>
+
+      <div>
+        <form class="contact-form" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fname">First Name</label>
+              <input type="text" id="fname" placeholder="John" required/>
+            </div>
+            <div class="form-group">
+              <label for="lname">Last Name</label>
+              <input type="text" id="lname" placeholder="Smith" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="john@example.com" required/>
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="+1 (212) 000-0000"/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="service">Service</label>
+              <select id="service" required>
+                <option value="" disabled selected>Select service…</option>
+                <option>Signature Cut — $55</option>
+                <option>Classic Shave — $45</option>
+                <option>The Full Service — $95</option>
+                <option>Beard Sculpt — $35</option>
+                <option>Kid's Cut — $30</option>
+                <option>Scalp Treatment — $40</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="barber">Preferred Barber</label>
+              <select id="barber">
+                <option value="" disabled selected>Any barber</option>
+                <option>Marcus — Lead Barber</option>
+                <option>Darius — Senior Barber</option>
+                <option>Leo — Barber</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="date">Preferred Date & Time</label>
+            <input type="datetime-local" id="date"/>
+          </div>
+          <div class="form-group">
+            <label for="notes">Additional Notes</label>
+            <textarea id="notes" placeholder="Any specific requests or style references…"></textarea>
+          </div>
+          <div class="form-submit">
+            <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">
+              <span>Confirm Booking Request</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-name">Midnight Fade</div>
+        <div class="footer-brand-tagline">Premium Barbershop · Est. 2009</div>
+        <p>We believe every man deserves the luxury of a great barber. Precision, tradition, and style — that's Midnight Fade.</p>
+        <div class="social-links">
+          <a class="social-link" href="#" aria-label="Instagram">IG</a>
+          <a class="social-link" href="#" aria-label="Facebook">FB</a>
+          <a class="social-link" href="#" aria-label="Twitter/X">X</a>
+          <a class="social-link" href="#" aria-label="TikTok">TK</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Navigate</div>
+        <ul class="footer-links">
+          <li><a href="#hero">Home</a></li>
+          <li><a href="#about">Our Story</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#testimonials">Reviews</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Services</div>
+        <ul class="footer-links">
+          <li><a href="#services">Signature Cut</a></li>
+          <li><a href="#services">Classic Shave</a></li>
+          <li><a href="#services">The Full Service</a></li>
+          <li><a href="#services">Beard Sculpt</a></li>
+          <li><a href="#services">Scalp Treatment</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Visit Us</div>
+        <ul class="footer-links">
+          <li><a href="#">214 W 45th Street</a></li>
+          <li><a href="#">New York, NY 10036</a></li>
+          <li><a href="tel:+12125550194">+1 (212) 555-0194</a></li>
+          <li><a href="mailto:hello@midnightfade.com">hello@midnightfade.com</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2025 Midnight Fade. All rights reserved.</p>
+      <ul class="footer-bottom-links">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+        <li><a href="#">Accessibility</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    // ─── NAV SCROLL ───
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // ─── HAMBURGER ───
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+      document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+    });
+    function closeMenu() {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // ─── FORM SUBMIT ───
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"] span');
+      btn.textContent = 'Request Sent — We\'ll Be in Touch!';
+      e.target.querySelector('button[type="submit"]').style.background = '#3a5a3a';
+      e.target.querySelector('button[type="submit"]').style.pointerEvents = 'none';
+      setTimeout(() => {
+        btn.textContent = 'Confirm Booking Request';
+        e.target.querySelector('button[type="submit"]').style.background = '';
+        e.target.querySelector('button[type="submit"]').style.pointerEvents = '';
+        e.target.reset();
+      }, 4000);
+    }
+
+    // ─── SCROLL REVEAL (Intersection Observer) ───
+    const revealEls = document.querySelectorAll(
+      '.service-card, .testimonial-card, .about-pillar, .contact-info-item'
+    );
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = `fadeUp .65s ${i * 0.07}s var(--ease-out-expo) both`;
+          revealObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    revealEls.forEach(el => {
+      el.style.opacity = '0';
+      revealObs.observe(el);
+    });
+  </script>
+</body>
+</html>
